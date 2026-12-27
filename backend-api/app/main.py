@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 DESCRIPTION = """
-This is a demo version that uses sample schedules, not real game data.
+This is a demo version that uses sample schedules, not real game data. The scope of this project only includes Bachelor(ette)s.
 """
 
 TAGS_METADATA = [

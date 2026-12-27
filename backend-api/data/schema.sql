@@ -20,7 +20,8 @@ CREATE TABLE daily_schedules (
     season TEXT CHECK (season IN ('spring', 'summer', 'winter', 'fall')),
     day INTEGER CHECK (day BETWEEN 1 AND 28),
     weekday TEXT CHECK (weekday IN ('sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat')),
-    game_condition TEXT CHECK (game_condition IN ('rain', 'green_rain', 'marriage')),
+    weather TEXT CHECK (weather IN ('rain', 'green_rain')),
+    milestone_id INTEGER REFERENCES milestones(id),
     CHECK (day IS NULL OR weekday IS NULL)
 );
 
