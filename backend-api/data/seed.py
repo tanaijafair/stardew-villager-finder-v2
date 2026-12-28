@@ -28,6 +28,7 @@ LOCATIONS = [
 SCHEDULES = [
     {
         "villager": "Abigail",
+        "game_file_key": "winter_15",
         "season": "winter",
         "day": 15,
         "weekday": None,
@@ -42,6 +43,7 @@ SCHEDULES = [
     },
     {
         "villager": "Abigail",
+        "game_file_key": "rain",
         "season": None,
         "day": None,
         "weekday": None,
@@ -53,6 +55,7 @@ SCHEDULES = [
     },
     {
         "villager": "Abigail",
+        "game_file_key": "spring_4",
         "season": "spring",
         "day": 4,
         "weekday": None,
@@ -66,6 +69,7 @@ SCHEDULES = [
     },
     {
         "villager": "Abigail",
+        "game_file_key": "marriage_Mon",
         "season": None,
         "day": None,
         "weekday": "mon",
@@ -80,6 +84,7 @@ SCHEDULES = [
     },
     {
         "villager": "Abigail",
+        "game_file_key": "spring",
         "season": "spring",
         "day": None,
         "weekday": None,
@@ -93,6 +98,7 @@ SCHEDULES = [
     },
     {
         "villager": "Emily",
+        "game_file_key": "fall_15",
         "season": "fall",
         "day": 15,
         "weekday": None,
@@ -106,6 +112,7 @@ SCHEDULES = [
     },
     {
         "villager": "Emily",
+        "game_file_key": "fall_15",
         "season": "fall",
         "day": 15,
         "weekday": None,
@@ -119,6 +126,7 @@ SCHEDULES = [
     },
     {
         "villager": "Sam",
+        "game_file_key": "JojaMart_Replacement",
         "season": None,
         "day": None,
         "weekday": None,
@@ -130,6 +138,7 @@ SCHEDULES = [
     },
     {
         "villager": "Sam",
+        "game_file_key": "Sun",
         "season": None,
         "day": None,
         "weekday": "sun",
@@ -139,13 +148,14 @@ SCHEDULES = [
     },
     {
         "villager": "Sebastian",
+        "game_file_key": "fall",
         "season": "fall",
         "day": None,
-        "weekday": "sun",
+        "weekday": None,
         "weather": None,
         "milestone": None,
         "blocks": [
-            (900, "Carpenter's Shop"),
+            (1030, "Carpenter's Shop"),
             (1200, "Mountain"),
             (1600, "Carpenter's Shop"),
         ],
@@ -207,11 +217,13 @@ def seed():
         for schedule in SCHEDULES:
             cursor = conn.execute(
                 """
-                INSERT INTO daily_schedules (villager_id, season, day, weekday, weather, milestone_id)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO daily_schedules (villager_id, game_file_key, season,
+                day, weekday, weather, milestone_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     get_villager_id(conn, schedule["villager"]),
+                    schedule["game_file_key"],
                     schedule["season"],
                     schedule["day"],
                     schedule["weekday"],

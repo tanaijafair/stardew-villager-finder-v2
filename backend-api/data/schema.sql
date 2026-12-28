@@ -16,6 +16,7 @@ CREATE TABLE locations (
 
 CREATE TABLE daily_schedules (
     id INTEGER PRIMARY KEY,
+    game_file_key TEXT NOT NULL,
     villager_id INTEGER NOT NULL REFERENCES villagers(id),
     season TEXT CHECK (season IN ('spring', 'summer', 'winter', 'fall')),
     day INTEGER CHECK (day BETWEEN 1 AND 28),
@@ -25,11 +26,15 @@ CREATE TABLE daily_schedules (
     CHECK (day IS NULL OR weekday IS NULL)
 );
 
+CREATE UNIQUE INDEX idx_daily_schedules_unique_key
+    ON daily_schedules (villager_id, game_file_key, IFNULL(milestone_id, 0));
+
 CREATE TABLE schedule_blocks (
     id INTEGER PRIMARY KEY,
     schedule_id INTEGER NOT NULL REFERENCES daily_schedules(id),
     location_id INTEGER NOT NULL REFERENCES locations(id),
-    start_time INTEGER NOT NULL CHECK ((start_time BETWEEN 600 AND 2600) AND (start_time % 100 < 60)),
+    start_time INTEGER NOT NULL CHECK ((start_time BETWEEN 600 AND 2600)
+        AND (start_time % 100 < 60)),
     UNIQUE (schedule_id, start_time)
 );
 
