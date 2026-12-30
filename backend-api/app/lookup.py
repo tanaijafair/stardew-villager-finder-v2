@@ -59,9 +59,14 @@ def villager_from_id(conn, villager_id):
     return villager
 
 
+def get_weekday(day):
+    """Return weekday based on the given day of the season."""
+    return WEEKDAYS[(day - 1) % 7]
+
+
 def get_schedule_block(conn, villager_id, season, day, time, weather):
     """Return the villager's schedule block using the season, day, time, and weather."""
-    weekday = WEEKDAYS[(day - 1) % 7]
+    weekday = get_weekday(day)
 
     daily_schedules = conn.execute(
         """
