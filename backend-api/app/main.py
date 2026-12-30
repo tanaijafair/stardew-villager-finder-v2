@@ -28,7 +28,7 @@ DB = Annotated[sqlite3.Connection, Depends(get_db)]
 
 app = FastAPI(
     title="Stardew Valley Villager Finder API",
-    version="0.1.0",
+    version="0.2.0",
     summary="Find where an NPC should be based on your in-game conditions.",
     description=DESCRIPTION,
     openapi_tags=TAGS_METADATA,
@@ -42,12 +42,13 @@ def health_check():
 
 
 @app.get("/villagers/{villager_id}", tags=["Villagers"], summary="Get a villager by ID")
-def get_villager(conn: DB, villager_id: int):
+def get_villager(conn: DB, villager_id: Annotated[int, Path(ge=1, le=2**63 - 1)]):
     """
     Get a villager from the database using their ID.
 
     Returns:
-        The villager's ID and name, or 404 if no villager with that ID is found.
+        The villager's ID and name, 404 if no villager with that ID is found,
+        or 422 if any input is invalid.
     """
     row = villager_from_id(conn, villager_id)
 
@@ -63,7 +64,7 @@ def get_villager(conn: DB, villager_id: int):
 )
 def get_location(
     conn: DB,
-    villager_id: int,
+    villager_id: Annotated[int, Path(ge=1, le=2**63 - 1)],
     season: Literal["spring", "summer", "fall", "winter"],
     day: Annotated[int, Query(ge=1, le=28)],
     time: Annotated[
@@ -79,8 +80,8 @@ def get_location(
     Get a villager's location based on the season, day, time, and optionally, the weather.
 
     Returns:
-        A villager's location, 422 if a time is outside of the game day,
-        or 404 if there is no qualifying villager or schedule entry for that villager.
+        A villager's location, 404 if a time is outside of the game day,
+        or 422 if any input is invalid.
     """
     game_time = to_game_time(time)
 

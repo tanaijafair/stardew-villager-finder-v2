@@ -22,6 +22,13 @@ def test_get_villager_returns_404(client):
     assert response.json()["detail"] == "Villager not found."
 
 
+def test_get_villager_returns_422_oversized_id(client):
+    response = client.get(f"/villagers/{2**63}")
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["path", "villager_id"]
+
+
 @pytest.mark.parametrize(
     "params, expected",
     [
@@ -145,3 +152,11 @@ def test_get_location_returns_422_invalid_entry(client, params, rejected):
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["query", rejected]
+
+
+def test_get_location_returns_422_oversized_id(client):
+    params = {"season": "spring", "day": 4, "time": "13:00"}
+    response = client.get(f"/villagers/{2**63}/location", params=params)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["path", "villager_id"]
