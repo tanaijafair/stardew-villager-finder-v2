@@ -1,1 +1,2 @@
 fastapi[standard]==0.162.5
+pydantic==2.14.4  # imported directly in app/main.py
