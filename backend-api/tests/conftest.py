@@ -2,13 +2,17 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
+
+from app.db import get_db
+from app.main import app
 
 SCHEMA_PATH = Path(__file__).parent.parent / "data" / "schema.sql"
 
 
 @pytest.fixture
 def conn():
-    connection = sqlite3.connect(":memory:")
+    connection = sqlite3.connect(":memory:", check_same_thread=False)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     connection.executescript(SCHEMA_PATH.read_text())
@@ -70,3 +74,10 @@ def conn():
 
     yield connection
     connection.close()
+
+
+@pytest.fixture
+def client(conn):
+    app.dependency_overrides[get_db] = lambda: conn
+    yield TestClient(app)
+    app.dependency_overrides.clear()
