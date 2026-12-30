@@ -80,7 +80,7 @@ def get_location(
     Get a villager's location based on the season, day, time, and optionally, the weather.
 
     Returns:
-        A villager's location, 404 if a time is outside of the game day,
+        A villager's location, 404 if no qualifying villager or schedule was found,
         or 422 if any input is invalid.
     """
     game_time = to_game_time(time)
