@@ -1,10 +1,11 @@
 import datetime
+import sqlite3
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import AfterValidator
 
-from app.db import get_connection
+from app.db import get_db
 from app.lookup import (
     get_schedule_block,
     to_clock_time,
@@ -15,13 +16,15 @@ from app.models import check_game_time
 
 DESCRIPTION = """
 This is a demo version that uses sample schedules, not real game data.
-The scope of this project only includes Bachelor(ette)s.
+The scope of this project only includes marriage candidates.
 """
 
 TAGS_METADATA = [
     {"name": "System", "description": "Service status checks."},
     {"name": "Villagers", "description": "Villager details."},
 ]
+
+DB = Annotated[sqlite3.Connection, Depends(get_db)]
 
 app = FastAPI(
     title="Stardew Valley Villager Finder API",
@@ -39,18 +42,14 @@ def health_check():
 
 
 @app.get("/villagers/{villager_id}", tags=["Villagers"], summary="Get a villager by ID")
-def get_villager(villager_id: int):
+def get_villager(conn: DB, villager_id: int):
     """
     Get a villager from the database using their ID.
 
     Returns:
         The villager's ID and name, or 404 if no villager with that ID is found.
     """
-    conn = get_connection()
-    try:
-        row = villager_from_id(conn, villager_id)
-    finally:
-        conn.close()
+    row = villager_from_id(conn, villager_id)
 
     if row is None:
         raise HTTPException(status_code=404, detail="Villager not found.")
@@ -63,6 +62,7 @@ def get_villager(villager_id: int):
     summary="Get a villager's location from given game conditions",
 )
 def get_location(
+    conn: DB,
     villager_id: int,
     season: Literal["spring", "summer", "fall", "winter"],
     day: Annotated[int, Query(ge=1, le=28)],
@@ -84,14 +84,10 @@ def get_location(
     """
     game_time = to_game_time(time)
 
-    conn = get_connection()
-    try:
-        villager = villager_from_id(conn, villager_id)
-        if villager is None:
-            raise HTTPException(status_code=404, detail="Villager not found.")
-        block = get_schedule_block(conn, villager_id, season, day, game_time, weather)
-    finally:
-        conn.close()
+    villager = villager_from_id(conn, villager_id)
+    if villager is None:
+        raise HTTPException(status_code=404, detail="Villager not found.")
+    block = get_schedule_block(conn, villager_id, season, day, game_time, weather)
 
     if block is None:
         raise HTTPException(
