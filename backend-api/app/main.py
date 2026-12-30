@@ -2,7 +2,7 @@ import datetime
 import sqlite3
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Path, Query
 from pydantic import AfterValidator
 
 from app.db import get_db
